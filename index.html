@@ -890,8 +890,26 @@ create policy "suppression" on public.caisses
         try {
           photoEnCours = await compresserPhoto(fichier);
           afficherZonePhoto();
+          analyserPhotoIA(photoEnCours);
         } catch (e) { toast("Cette image n'a pas pu être lue, essayez-en une autre."); }
       });
+
+      async function analyserPhotoIA(photo) {
+        if (!SHARED) return;
+        toast("Analyse de la photo par l'IA…");
+        try {
+          const r = await fetch(SUPABASE_URL.replace(/\/+$/, "") + "/functions/v1/smooth-responder", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY },
+            body: JSON.stringify({ photo: photo }),
+          });
+          const j = await r.json();
+          if (!r.ok) throw new Error(j.error || r.status);
+          if (j.titre) $("f-titre").value = j.titre;
+          if (j.descriptif) $("f-descriptif").value = j.descriptif;
+          toast("Descriptif rempli par l'IA, vérifiez-le avant d'enregistrer.");
+        } catch (e) { toast("L'IA n'a pas pu analyser la photo, remplissez le descriptif à la main."); }
+      }
 
       function ouvrirFormulaire(c) {
         editionId = c ? c.id : null;
