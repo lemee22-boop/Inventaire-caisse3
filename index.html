@@ -1,0 +1,974 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Inventaire des caisses d'agencement</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #e9ebee;
+        --surface: #ffffff;
+        --surface-2: #f3f4f6;
+        --ink: #171a1f;
+        --muted: #5b6470;
+        --line: #d4d8de;
+        --accent: #e8590c;
+        --accent-ink: #ffffff;
+        --accent-soft: #fdeee3;
+        --ok: #1e7d46;
+        --ok-soft: #e2f2e7;
+        --danger: #c92a2a;
+        --danger-soft: #fde8e8;
+        --warn-bg: #fff4e0;
+        --warn-line: #f0c36d;
+        --warn-ink: #6b4a00;
+        --header-bg: #1c1f24;
+        --header-ink: #f5f6f8;
+        --shadow: 0 1px 2px rgba(20, 24, 30, .08), 0 6px 18px rgba(20, 24, 30, .06);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #121418;
+          --surface: #1d2026;
+          --surface-2: #262a31;
+          --ink: #f2f3f5;
+          --muted: #a4abb6;
+          --line: #343943;
+          --accent: #ff7a29;
+          --accent-ink: #1c1206;
+          --accent-soft: #3a2413;
+          --ok: #4cc38a;
+          --ok-soft: #173325;
+          --danger: #ff8787;
+          --danger-soft: #3d1d1d;
+          --warn-bg: #33270e;
+          --warn-line: #8a6a25;
+          --warn-ink: #ffd88a;
+          --header-bg: #0c0e11;
+          --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.3);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 17px;
+        line-height: 1.45;
+        padding-bottom: calc(96px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      button, input, textarea, select { font: inherit; color: inherit; }
+      button { cursor: pointer; }
+      h1, h2, .cond { font-family: "Barlow Condensed", "Barlow", sans-serif; }
+
+      /* ---------- En-tête ---------- */
+      header {
+        background: var(--header-bg);
+        color: var(--header-ink);
+        padding: 18px 16px 16px;
+      }
+      .header-inner { max-width: 1080px; margin: 0 auto; display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+      header h1 {
+        margin: 0; font-size: clamp(30px, 6vw, 42px); font-weight: 700;
+        letter-spacing: .01em; line-height: 1.02; text-transform: uppercase;
+      }
+      header h1 .thin { color: var(--accent); }
+      .header-sub { margin: 4px 0 0; color: #b9bfc9; font-size: 15px; }
+      .mode-pill {
+        margin-left: auto; display: inline-flex; align-items: center; gap: 8px;
+        border: 1.5px solid #454c57; border-radius: 999px; padding: 8px 14px;
+        font-weight: 600; font-size: 14.5px; min-height: 40px; white-space: nowrap;
+      }
+      .mode-pill .dot { width: 10px; height: 10px; border-radius: 50%; background: #f0c36d; flex: none; }
+      .mode-pill.shared .dot { background: #4cc38a; }
+      .hazard {
+        height: 8px;
+        background: repeating-linear-gradient(-45deg, var(--accent) 0 16px, #1c1f24 16px 32px);
+      }
+
+      main { max-width: 1080px; margin: 0 auto; padding: 16px 16px 8px; }
+
+      /* ---------- Bandeau démo / partagé ---------- */
+      .banner {
+        border: 1.5px solid var(--warn-line); background: var(--warn-bg); color: var(--warn-ink);
+        border-radius: var(--radius); padding: 14px 16px; margin-bottom: 16px;
+        display: flex; gap: 14px; align-items: center; flex-wrap: wrap;
+      }
+      .banner p { margin: 0; flex: 1 1 260px; font-size: 16px; }
+      .banner strong { display: block; font-size: 17px; }
+      .banner.shared { border-color: var(--ok); background: var(--ok-soft); color: var(--ink); }
+      .banner.error { border-color: var(--danger); background: var(--danger-soft); color: var(--ink); }
+
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+        min-height: 52px; padding: 12px 20px; border-radius: 12px;
+        border: 1.5px solid var(--line); background: var(--surface); color: var(--ink);
+        font-weight: 600; font-size: 16.5px; text-decoration: none;
+      }
+      .btn svg { width: 21px; height: 21px; flex: none; }
+      .btn:active { transform: translateY(1px); }
+      .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .btn-dark { background: var(--header-bg); border-color: var(--header-bg); color: var(--header-ink); }
+      .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+      @media (prefers-color-scheme: dark) { .btn-danger { color: #2b0d0d; } }
+      .btn[disabled] { opacity: .55; cursor: wait; }
+
+      /* ---------- Compteurs ---------- */
+      .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+      .stat {
+        background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--radius);
+        padding: 12px 8px 10px; text-align: center; min-height: 76px;
+      }
+      .stat .num { font-family: "Barlow Condensed", sans-serif; font-size: 36px; font-weight: 700; line-height: 1; }
+      .stat .lbl { color: var(--muted); font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+      .stat.active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+      .stat.active .lbl { color: var(--accent); }
+
+      /* ---------- Recherche ---------- */
+      .search-wrap { position: relative; margin-bottom: 12px; }
+      .search-wrap svg {
+        position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+        width: 24px; height: 24px; color: var(--muted); pointer-events: none;
+      }
+      #search {
+        width: 100%; min-height: 60px; padding: 14px 52px 14px 52px;
+        border: 2px solid var(--line); border-radius: 14px; background: var(--surface);
+        font-size: 18px; outline: none;
+      }
+      #search:focus { border-color: var(--accent); }
+      #clear-search {
+        position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+        width: 48px; height: 48px; border: none; background: transparent; border-radius: 10px;
+        display: none; align-items: center; justify-content: center; color: var(--muted);
+      }
+      #clear-search svg { position: static; transform: none; }
+      .search-wrap.has-text #clear-search { display: flex; }
+      .result-count { color: var(--muted); font-size: 15px; margin: 0 2px 12px; min-height: 22px; }
+
+      /* ---------- Cartes ---------- */
+      .grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+      @media (min-width: 680px) { .grid { grid-template-columns: 1fr 1fr; } }
+      @media (min-width: 1020px) { .grid { grid-template-columns: 1fr 1fr 1fr; } }
+      .card {
+        background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column;
+      }
+      .card-photo { position: relative; background: var(--surface-2); }
+      .card-photo img { display: block; width: 100%; height: 190px; object-fit: cover; }
+      .card.is-out .card-photo img { filter: grayscale(.65); opacity: .75; }
+      .no-photo {
+        height: 120px; display: flex; flex-direction: column; gap: 4px;
+        align-items: center; justify-content: center; color: var(--muted); font-size: 14.5px; font-weight: 500;
+      }
+      .no-photo svg { width: 40px; height: 40px; opacity: .55; }
+      .numero-badge {
+        position: absolute; left: 12px; top: 12px;
+        background: var(--header-bg); color: #fff; border-radius: 9px;
+        font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 24px;
+        letter-spacing: .04em; padding: 3px 12px 4px; line-height: 1.15;
+      }
+      .status-badge {
+        position: absolute; right: 12px; top: 12px; border-radius: 999px;
+        font-weight: 700; font-size: 14px; padding: 6px 13px; letter-spacing: .02em;
+      }
+      .status-badge.in { background: var(--ok); color: #fff; }
+      .status-badge.out { background: var(--accent); color: var(--accent-ink); }
+      .card-body { padding: 14px 16px 6px; flex: 1; }
+      .card-body h2 { margin: 0 0 4px; font-size: 25px; font-weight: 600; line-height: 1.12; }
+      .card-desc { margin: 0 0 12px; color: var(--muted); font-size: 15.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .loc {
+        display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;
+      }
+      .loc span {
+        background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 9px;
+        padding: 6px 11px; font-size: 15px; font-weight: 600;
+      }
+      .loc span b { color: var(--muted); font-weight: 600; text-transform: uppercase; font-size: 12px; letter-spacing: .07em; margin-right: 5px; }
+      .loc .loc-main { background: var(--accent-soft); border-color: var(--accent); font-size: 16.5px; }
+      .card-actions { padding: 8px 12px 12px; display: grid; gap: 8px; }
+      .btn-toggle { width: 100%; min-height: 56px; font-size: 17.5px; }
+      .btn-toggle.to-out { background: var(--header-bg); border-color: var(--header-bg); color: var(--header-ink); }
+      .btn-toggle.to-in { background: var(--ok); border-color: var(--ok); color: #fff; }
+      .row-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+      .row-actions .btn { min-height: 48px; padding: 8px 6px; font-size: 15px; border-radius: 10px; }
+      .row-actions .btn svg { width: 19px; height: 19px; }
+      .row-actions .btn-del { color: var(--danger); }
+
+      /* ---------- États vides ---------- */
+      .empty {
+        text-align: center; padding: 44px 22px; background: var(--surface);
+        border: 1.5px dashed var(--line); border-radius: var(--radius); color: var(--muted);
+      }
+      .empty svg { width: 56px; height: 56px; opacity: .45; margin-bottom: 8px; }
+      .empty h2 { margin: 0 0 6px; color: var(--ink); font-size: 27px; }
+      .empty p { margin: 0 auto 18px; max-width: 420px; }
+
+      /* ---------- Barre d'ajout fixe ---------- */
+      .add-bar {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+        padding: 12px 16px calc(12px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        background: linear-gradient(to top, var(--bg) 72%, transparent);
+      }
+      .add-bar .btn { width: 100%; max-width: 1080px; margin: 0 auto; display: flex; min-height: 64px; font-size: 19px; border-radius: 14px; box-shadow: var(--shadow); }
+
+      /* ---------- Panneaux (formulaire, aide, confirmation) ---------- */
+      .overlay {
+        position: fixed; inset: 0; z-index: 60; background: rgba(10, 12, 15, .58);
+        display: none; align-items: flex-end; justify-content: center;
+      }
+      .overlay.open { display: flex; }
+      @media (min-width: 680px) { .overlay { align-items: center; padding: 24px; } }
+      .sheet {
+        background: var(--surface); color: var(--ink); width: 100%; max-width: 620px;
+        max-height: 94dvh; overflow-y: auto; border-radius: 20px 20px 0 0;
+        padding: 20px 18px calc(20px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      @media (min-width: 680px) { .sheet { border-radius: 20px; } }
+      .sheet-head { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+      .sheet-head h2 { margin: 0; font-size: 30px; font-weight: 700; text-transform: uppercase; line-height: 1.05; flex: 1; }
+      .icon-btn {
+        width: 48px; height: 48px; flex: none; border-radius: 12px;
+        border: 1.5px solid var(--line); background: var(--surface-2);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .icon-btn svg { width: 22px; height: 22px; }
+
+      .field { margin-bottom: 16px; }
+      .field label { display: block; font-weight: 700; font-size: 15px; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 7px; }
+      .field label .opt { color: var(--muted); font-weight: 500; text-transform: none; letter-spacing: 0; }
+      .field input[type="text"], .field textarea {
+        width: 100%; min-height: 56px; padding: 13px 14px; font-size: 17.5px;
+        border: 2px solid var(--line); border-radius: 12px; background: var(--surface); outline: none;
+      }
+      .field textarea { min-height: 96px; resize: vertical; }
+      .field input:focus, .field textarea:focus { border-color: var(--accent); }
+      .field .hint { color: var(--muted); font-size: 14px; margin: 6px 2px 0; }
+      .field .error-msg { color: var(--danger); font-size: 14.5px; font-weight: 600; margin: 6px 2px 0; display: none; }
+      .loc-fields { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+      @media (max-width: 420px) { .loc-fields { grid-template-columns: 1fr 1fr; } .loc-fields .field:last-child { grid-column: span 2; } }
+
+      .photo-picker {
+        width: 100%; min-height: 120px; border: 2.5px dashed var(--line); border-radius: 14px;
+        background: var(--surface-2); display: flex; flex-direction: column; gap: 6px;
+        align-items: center; justify-content: center; font-weight: 700; font-size: 17px; padding: 18px;
+      }
+      .photo-picker svg { width: 38px; height: 38px; color: var(--accent); }
+      .photo-picker small { font-weight: 500; color: var(--muted); font-size: 14px; }
+      .photo-preview { position: relative; }
+      .photo-preview img { width: 100%; max-height: 300px; object-fit: cover; border-radius: 14px; display: block; }
+      .photo-preview .photo-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+      .photo-preview .btn { min-height: 50px; }
+
+      .switch-row {
+        display: flex; align-items: center; gap: 14px; padding: 14px;
+        border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface-2); margin-bottom: 16px;
+      }
+      .switch-row .txt { flex: 1; }
+      .switch-row .txt b { display: block; font-size: 16.5px; }
+      .switch-row .txt span { color: var(--muted); font-size: 14px; }
+      .switch { position: relative; width: 64px; height: 40px; flex: none; }
+      .switch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+      .switch .track {
+        position: absolute; inset: 0; border-radius: 999px; background: var(--line);
+        transition: background .15s; pointer-events: none;
+      }
+      .switch .track::after {
+        content: ""; position: absolute; top: 4px; left: 4px; width: 32px; height: 32px;
+        border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.3); transition: left .15s;
+      }
+      .switch input:checked + .track { background: var(--accent); }
+      .switch input:checked + .track::after { left: 28px; }
+      .switch input:focus-visible + .track { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+      .sheet-actions { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; margin-top: 6px; }
+      .sheet-actions .btn { min-height: 60px; font-size: 17.5px; }
+
+      /* ---------- Aide partage ---------- */
+      .help-steps { margin: 0 0 16px; padding-left: 24px; display: grid; gap: 12px; font-size: 16.5px; }
+      .help-steps code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14.5px; background: var(--surface-2); padding: 1px 6px; border-radius: 6px; }
+      .sql-box {
+        background: #14171c; color: #e8ebef; border-radius: 12px; padding: 14px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px;
+        line-height: 1.55; overflow-x: auto; white-space: pre; margin: 0 0 10px;
+      }
+      .help-note { color: var(--muted); font-size: 15px; margin: 14px 0 0; }
+
+      /* ---------- Toast ---------- */
+      #toast {
+        position: fixed; left: 50%; bottom: calc(104px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        transform: translate(-50%, 16px); z-index: 80; max-width: calc(100vw - 32px);
+        background: var(--header-bg); color: var(--header-ink); border-radius: 12px;
+        padding: 14px 20px; font-weight: 600; font-size: 16px; text-align: center;
+        opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; box-shadow: var(--shadow);
+      }
+      #toast.show { opacity: 1; transform: translate(-50%, 0); }
+      @media (prefers-reduced-motion: reduce) {
+        #toast, .switch .track, .switch .track::after { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="header-inner">
+        <div>
+          <h1>Caisses <span class="thin">d'agencement</span></h1>
+          <p class="header-sub">Retrouver chaque agencement : caisse, rack, niveau, emplacement.</p>
+        </div>
+        <span class="mode-pill" id="mode-pill"><span class="dot"></span><span id="mode-label">Mode démonstration</span></span>
+      </div>
+    </header>
+    <div class="hazard" aria-hidden="true"></div>
+
+    <main>
+      <div class="banner" id="banner" role="status"></div>
+
+      <div class="stats" role="group" aria-label="Filtrer les caisses">
+        <button type="button" class="stat active" data-filter="toutes">
+          <div class="num" id="stat-total">0</div><div class="lbl">Caisses</div>
+        </button>
+        <button type="button" class="stat" data-filter="rack">
+          <div class="num" id="stat-rack">0</div><div class="lbl">En rack</div>
+        </button>
+        <button type="button" class="stat" data-filter="sorties">
+          <div class="num" id="stat-out">0</div><div class="lbl">Sorties</div>
+        </button>
+      </div>
+
+      <div class="search-wrap" id="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search" type="search" placeholder="Chercher un agencement, un élément, C-003, rack B…" autocomplete="off" aria-label="Rechercher une caisse" />
+        <button type="button" id="clear-search" aria-label="Effacer la recherche">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <p class="result-count" id="result-count" aria-live="polite"></p>
+
+      <section class="grid" id="grid" aria-label="Liste des caisses"></section>
+      <div id="empty-zone"></div>
+    </main>
+
+    <div class="add-bar">
+      <button type="button" class="btn btn-primary" id="btn-add">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Ajouter une caisse
+      </button>
+    </div>
+
+    <!-- Formulaire ajout / modification -->
+    <div class="overlay" id="form-overlay" role="dialog" aria-modal="true" aria-labelledby="form-title">
+      <div class="sheet">
+        <div class="sheet-head">
+          <h2 id="form-title">Nouvelle caisse</h2>
+          <button type="button" class="icon-btn" id="form-close" aria-label="Fermer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <form id="caisse-form" novalidate>
+          <div class="field">
+            <label>Photo de la caisse <span class="opt">(recommandée)</span></label>
+            <div id="photo-zone"></div>
+            <input type="file" id="photo-input" accept="image/*" capture="environment" hidden />
+          </div>
+
+          <div class="field">
+            <label for="f-numero">Numéro de caisse</label>
+            <input type="text" id="f-numero" autocomplete="off" />
+            <p class="hint">Proposé automatiquement, modifiable si la caisse porte déjà un numéro.</p>
+            <p class="error-msg" id="err-numero"></p>
+          </div>
+
+          <div class="field">
+            <label for="f-titre">Titre de l'agencement</label>
+            <input type="text" id="f-titre" placeholder="Ex. : Présentoir cosmétique, tablettes gondole…" autocomplete="off" />
+            <p class="error-msg" id="err-titre"></p>
+          </div>
+
+          <div class="field">
+            <label for="f-descriptif">Descriptif du contenu <span class="opt">(optionnel)</span></label>
+            <textarea id="f-descriptif" placeholder="Éléments contenus : tablettes, crochets, séparateurs, quantité, état…"></textarea>
+          </div>
+
+          <div class="loc-fields">
+            <div class="field">
+              <label for="f-rack">Rack</label>
+              <input type="text" id="f-rack" placeholder="Ex. : B" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="f-niveau">Niveau</label>
+              <input type="text" id="f-niveau" placeholder="Ex. : 2" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="f-emplacement">Emplacement</label>
+              <input type="text" id="f-emplacement" placeholder="Ex. : 5" autocomplete="off" />
+            </div>
+          </div>
+
+          <div class="switch-row">
+            <div class="txt">
+              <b>Caisse sortie du rack</b>
+              <span>À activer si la caisse est en rayon ou en réserve ailleurs.</span>
+            </div>
+            <span class="switch">
+              <input type="checkbox" id="f-sortie" aria-label="Caisse sortie du rack" />
+              <span class="track"></span>
+            </span>
+          </div>
+
+          <div class="sheet-actions">
+            <button type="button" class="btn" id="form-cancel">Annuler</button>
+            <button type="submit" class="btn btn-primary" id="form-save">Enregistrer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Confirmation suppression -->
+    <div class="overlay" id="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <div class="sheet">
+        <div class="sheet-head"><h2 id="confirm-title">Supprimer la caisse ?</h2></div>
+        <p id="confirm-text" style="margin:0 0 20px; font-size:17px;"></p>
+        <div class="sheet-actions">
+          <button type="button" class="btn" id="confirm-cancel">Garder</button>
+          <button type="button" class="btn btn-danger" id="confirm-delete">Supprimer</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Aide : partage entre collègues -->
+    <div class="overlay" id="help-overlay" role="dialog" aria-modal="true" aria-labelledby="help-title">
+      <div class="sheet">
+        <div class="sheet-head">
+          <h2 id="help-title">Partager avec les collègues</h2>
+          <button type="button" class="icon-btn" id="help-close" aria-label="Fermer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <p style="margin-top:0">Pour que tout le monde voie le même inventaire, l'application se branche sur une base de données gratuite <strong>Supabase</strong>. Une seule personne fait cette mise en place, une fois :</p>
+        <ol class="help-steps">
+          <li>Créer un compte gratuit sur <strong>supabase.com</strong>, puis un nouveau projet (nom libre, mot de passe libre, région Europe).</li>
+          <li>Dans le projet, ouvrir <strong>SQL Editor</strong>, coller le code ci-dessous et cliquer sur <strong>Run</strong>.</li>
+          <li>Aller dans <strong>Settings → API</strong> et copier deux valeurs : <em>Project URL</em> et la clé <em>anon public</em>.</li>
+          <li>Coller ces deux valeurs dans le fichier de l'application, tout en haut du script : <code>SUPABASE_URL</code> et <code>SUPABASE_ANON_KEY</code>. Republier la page.</li>
+          <li>Donner le lien de la page aux collègues : chacun l'ouvre sur son téléphone, ajoute ses caisses, et l'inventaire se met à jour tout seul toutes les 15 secondes.</li>
+        </ol>
+        <pre class="sql-box" id="sql-box">create table if not exists public.caisses (
+  id text primary key,
+  numero text,
+  titre text,
+  descriptif text,
+  rack text,
+  niveau text,
+  emplacement text,
+  photo text,
+  sortie boolean default false
+);
+alter table public.caisses enable row level security;
+create policy "lecture" on public.caisses
+  for select using (true);
+create policy "ajout" on public.caisses
+  for insert with check (true);
+create policy "modification" on public.caisses
+  for update using (true) with check (true);
+create policy "suppression" on public.caisses
+  for delete using (true);</pre>
+        <button type="button" class="btn btn-dark" id="copy-sql" style="width:100%">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+          Copier le code SQL
+        </button>
+        <p class="help-note">Attention : toute personne ayant le lien peut consulter et modifier l'inventaire. Réservez le lien à l'équipe du magasin, ne le publiez pas en ligne.</p>
+      </div>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      /* ================================================================
+         CONFIGURATION DU PARTAGE (base Supabase gratuite)
+         ---------------------------------------------------------------
+         Pour partager l'inventaire entre collègues :
+         1. Créez un projet gratuit sur supabase.com
+         2. Créez la table "caisses" avec le code SQL de l'aide
+            (bouton « Comment partager ? » dans l'application)
+         3. Collez ci-dessous l'URL du projet et la clé "anon public"
+            (Settings → API dans Supabase), entre les guillemets.
+         Tant que ces deux valeurs sont vides, l'application fonctionne
+         en mode démonstration : les caisses restent sur cet appareil.
+         ================================================================ */
+      const SUPABASE_URL = "https://ectxtdsckslkwcnyahzx.supabase.co";
+      const SUPABASE_ANON_KEY = "sb_publishable_NHcqmclJq1VkjnAVeZilag_eLkzkzQm";
+
+      const SHARED = Boolean(SUPABASE_URL.trim() && SUPABASE_ANON_KEY.trim());
+      const STORAGE_KEY = "inventaire-caisses-demo-v1";
+
+      let caisses = [];
+      let filtre = "toutes"; // toutes | rack | sorties
+      let recherche = "";
+      let editionId = null;  // id de la caisse en cours de modification, null = ajout
+      let photoEnCours = ""; // photo (base64) du formulaire
+      let suppressionId = null;
+      let chargement = SHARED;
+
+      const $ = (id) => document.getElementById(id);
+      const grid = $("grid"), emptyZone = $("empty-zone"), banner = $("banner");
+
+      /* ---------------- Utilitaires ---------------- */
+      function esc(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      function normaliser(s) {
+        return String(s == null ? "" : s)
+          .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase().trim();
+      }
+      function nouvelId() {
+        if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+        return "c-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+      }
+      function prochainNumero() {
+        let max = 0;
+        caisses.forEach((c) => {
+          const m = String(c.numero || "").match(/(\d+)\s*$/);
+          if (m) max = Math.max(max, parseInt(m[1], 10));
+        });
+        return "C-" + String(max + 1).padStart(3, "0");
+      }
+      function trier(liste) {
+        return liste.slice().sort((a, b) =>
+          String(a.numero || "").localeCompare(String(b.numero || ""), "fr", { numeric: true }));
+      }
+      let toastTimer = null;
+      function toast(message) {
+        const t = $("toast");
+        t.textContent = message;
+        t.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+      }
+      function copierTexte(texte, messageOk) {
+        function secours() {
+          const ta = document.createElement("textarea");
+          ta.value = texte; ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand("copy"); toast(messageOk); }
+          catch (e) { toast("Copie impossible sur cet appareil."); }
+          ta.remove();
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(texte).then(() => toast(messageOk), secours);
+        } else secours();
+      }
+
+      /* ---------------- Stockage local (démonstration) ---------------- */
+      let memoireLocale = null; // repli si localStorage est bloqué
+      function lireLocal() {
+        try {
+          const brut = localStorage.getItem(STORAGE_KEY);
+          return brut ? JSON.parse(brut) : [];
+        } catch (e) { return memoireLocale || []; }
+      }
+      function ecrireLocal() {
+        memoireLocale = caisses;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(caisses)); } catch (e) { /* repli mémoire */ }
+      }
+
+      /* ---------------- Supabase (REST) ---------------- */
+      function supabaseHeaders(extra) {
+        return Object.assign({
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+          "Content-Type": "application/json"
+        }, extra || {});
+      }
+      function apiUrl(suffixe) {
+        return SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/caisses" + suffixe;
+      }
+      async function apiRequete(suffixe, options) {
+        const rep = await fetch(apiUrl(suffixe), options);
+        if (!rep.ok) throw new Error("Supabase a répondu " + rep.status);
+        const texte = await rep.text();
+        return texte ? JSON.parse(texte) : null;
+      }
+      async function chargerPartage(silencieux) {
+        try {
+          const data = await apiRequete("?select=*&order=numero.asc", { headers: supabaseHeaders() });
+          caisses = Array.isArray(data) ? data : [];
+          chargement = false;
+          afficherBandeau();
+          afficher();
+        } catch (e) {
+          chargement = false;
+          if (!silencieux) afficherErreurPartage();
+          afficher();
+        }
+      }
+
+      /* ---------------- Bandeau de mode ---------------- */
+      function afficherBandeau() {
+        if (SHARED) {
+          $("mode-pill").classList.add("shared");
+          $("mode-label").textContent = "Inventaire partagé";
+          banner.className = "banner shared";
+          banner.innerHTML =
+            "<p><strong>Inventaire partagé entre collègues</strong>" +
+            "Chaque ajout ou modification est visible par toute l'équipe. La liste se met à jour automatiquement toutes les 15 secondes.</p>" +
+            '<button type="button" class="btn" id="btn-refresh">Actualiser</button>';
+          $("btn-refresh").addEventListener("click", () => { chargerPartage(false); toast("Inventaire actualisé."); });
+        } else {
+          banner.className = "banner";
+          banner.innerHTML =
+            "<p><strong>Mode démonstration — cet appareil seulement</strong>" +
+            "Les caisses ajoutées ici restent sur ce téléphone ou cet ordinateur, vos collègues ne les voient pas. " +
+            "Pour travailler à plusieurs sur le même inventaire, il faut brancher l'application sur un compte Supabase gratuit (5 minutes, une seule fois).</p>" +
+            '<button type="button" class="btn btn-dark" id="btn-help">Comment partager ?</button>';
+          $("btn-help").addEventListener("click", () => ouvrirOverlay("help-overlay"));
+        }
+      }
+      function afficherErreurPartage() {
+        banner.className = "banner error";
+        banner.innerHTML =
+          "<p><strong>Impossible de joindre la base partagée</strong>" +
+          "Vérifiez la connexion internet, puis réessayez. Si le problème persiste, contrôlez l'URL et la clé Supabase dans le fichier de l'application.</p>" +
+          '<button type="button" class="btn" id="btn-retry">Réessayer</button>';
+        $("btn-retry").addEventListener("click", () => chargerPartage(false));
+      }
+
+      /* ---------------- Affichage de la liste ---------------- */
+      const ICON_BOX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>';
+      const ICON_PENCIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';
+      const ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+      const ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';
+      const ICON_OUT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>';
+      const ICON_IN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17-5-5 5-5"/><path d="M15 12H5"/></svg>';
+
+      function correspond(c) {
+        if (filtre === "rack" && c.sortie) return false;
+        if (filtre === "sorties" && !c.sortie) return false;
+        if (!recherche) return true;
+        const foin = normaliser([c.numero, c.titre, c.descriptif, c.rack, c.niveau, c.emplacement,
+          "rack " + (c.rack || ""), "niveau " + (c.niveau || ""), "emplacement " + (c.emplacement || "")]
+          .join(" "));
+        return normaliser(recherche).split(/\s+/).filter(Boolean)
+          .every((mot) => foin.indexOf(mot) !== -1);
+      }
+
+      function emplacementTexte(c) {
+        const parties = [];
+        if (c.rack) parties.push("rack " + c.rack);
+        if (c.niveau) parties.push("niveau " + c.niveau);
+        if (c.emplacement) parties.push("emplacement " + c.emplacement);
+        return parties.length ? parties.join(", ") : "emplacement non renseigné";
+      }
+
+      function carteHtml(c) {
+        const photo = c.photo
+          ? '<img src="' + esc(c.photo) + '" alt="Photo de la caisse ' + esc(c.numero) + '" loading="lazy" />'
+          : '<div class="no-photo">' + ICON_BOX + "<span>Pas de photo</span></div>";
+        const loc = [];
+        if (c.rack) loc.push('<span class="loc-main"><b>Rack</b>' + esc(c.rack) + "</span>");
+        if (c.niveau) loc.push("<span><b>Niveau</b>" + esc(c.niveau) + "</span>");
+        if (c.emplacement) loc.push("<span><b>Empl.</b>" + esc(c.emplacement) + "</span>");
+        if (!loc.length) loc.push("<span>Emplacement non renseigné</span>");
+        return '<article class="card' + (c.sortie ? " is-out" : "") + '">' +
+          '<div class="card-photo">' + photo +
+            '<span class="numero-badge">' + esc(c.numero || "—") + "</span>" +
+            '<span class="status-badge ' + (c.sortie ? "out" : "in") + '">' + (c.sortie ? "Sortie" : "En rack") + "</span>" +
+          "</div>" +
+          '<div class="card-body">' +
+            "<h2>" + esc(c.titre || "Sans titre") + "</h2>" +
+            (c.descriptif ? '<p class="card-desc">' + esc(c.descriptif) + "</p>" : "") +
+            '<div class="loc">' + loc.join("") + "</div>" +
+          "</div>" +
+          '<div class="card-actions">' +
+            '<button type="button" class="btn btn-toggle ' + (c.sortie ? "to-in" : "to-out") + '" data-action="toggle" data-id="' + esc(c.id) + '">' +
+              (c.sortie ? ICON_IN + "Marquer revenue" : ICON_OUT + "Marquer sortie") +
+            "</button>" +
+            '<div class="row-actions">' +
+              '<button type="button" class="btn" data-action="edit" data-id="' + esc(c.id) + '">' + ICON_PENCIL + "Modifier</button>" +
+              '<button type="button" class="btn" data-action="copy" data-id="' + esc(c.id) + '">' + ICON_COPY + "Copier</button>" +
+              '<button type="button" class="btn btn-del" data-action="delete" data-id="' + esc(c.id) + '">' + ICON_TRASH + "Supprimer</button>" +
+            "</div>" +
+          "</div>" +
+        "</article>";
+      }
+
+      function afficher() {
+        const total = caisses.length;
+        const sorties = caisses.filter((c) => c.sortie).length;
+        $("stat-total").textContent = total;
+        $("stat-rack").textContent = total - sorties;
+        $("stat-out").textContent = sorties;
+        document.querySelectorAll(".stat").forEach((b) =>
+          b.classList.toggle("active", b.dataset.filter === filtre));
+
+        const visibles = trier(caisses.filter(correspond));
+        grid.innerHTML = visibles.map(carteHtml).join("");
+
+        if (chargement) {
+          emptyZone.innerHTML = '<div class="empty"><h2>Chargement de l\'inventaire…</h2><p>Connexion à la base partagée.</p></div>';
+          $("result-count").textContent = "";
+          return;
+        }
+        if (total === 0) {
+          emptyZone.innerHTML =
+            '<div class="empty">' + ICON_BOX +
+            "<h2>Aucune caisse pour le moment</h2>" +
+            "<p>Photographiez votre première caisse d'agencement, donnez-lui un titre et son emplacement de rack : " +
+            (SHARED
+              ? "vos collègues la retrouveront en quelques secondes."
+              : "vous la retrouverez en quelques secondes, et vos collègues aussi une fois le partage activé.") +
+            "</p>" +
+            '<button type="button" class="btn btn-primary" id="empty-add">Ajouter la première caisse</button></div>';
+          $("empty-add").addEventListener("click", () => ouvrirFormulaire(null));
+          $("result-count").textContent = "";
+        } else if (visibles.length === 0) {
+          emptyZone.innerHTML =
+            '<div class="empty"><h2>Rien ne correspond</h2>' +
+            "<p>Aucune caisse ne correspond à cette recherche" +
+            (filtre !== "toutes" ? " dans ce filtre" : "") +
+            ". Essayez un autre mot, sans accent si besoin.</p></div>";
+          $("result-count").textContent = "0 caisse affichée sur " + total;
+        } else {
+          emptyZone.innerHTML = "";
+          $("result-count").textContent = visibles.length === total
+            ? total + (total > 1 ? " caisses" : " caisse") + " dans l'inventaire"
+            : visibles.length + " caisse" + (visibles.length > 1 ? "s" : "") + " affichée" + (visibles.length > 1 ? "s" : "") + " sur " + total;
+        }
+      }
+
+      /* ---------------- Actions sur les caisses ---------------- */
+      async function enregistrerCaisse(caisse, estNouvelle) {
+        if (SHARED) {
+          if (estNouvelle) {
+            await apiRequete("", { method: "POST", headers: supabaseHeaders({ Prefer: "return=minimal" }), body: JSON.stringify(caisse) });
+          } else {
+            await apiRequete("?id=eq." + encodeURIComponent(caisse.id),
+              { method: "PATCH", headers: supabaseHeaders({ Prefer: "return=minimal" }), body: JSON.stringify(caisse) });
+          }
+          await chargerPartage(true);
+        } else {
+          if (estNouvelle) caisses.push(caisse);
+          else caisses = caisses.map((c) => (c.id === caisse.id ? caisse : c));
+          ecrireLocal();
+          afficher();
+        }
+      }
+      async function basculerSortie(c) {
+        const maj = Object.assign({}, c, { sortie: !c.sortie });
+        try {
+          await enregistrerCaisse(maj, false);
+          toast(maj.sortie
+            ? "Caisse " + maj.numero + " marquée sortie du rack."
+            : "Caisse " + maj.numero + " revenue en rack (" + emplacementTexte(maj) + ").");
+        } catch (e) { toast("Échec de la mise à jour, réessayez."); }
+      }
+      async function supprimerCaisse(c) {
+        if (SHARED) {
+          await apiRequete("?id=eq." + encodeURIComponent(c.id),
+            { method: "DELETE", headers: supabaseHeaders({ Prefer: "return=minimal" }) });
+          await chargerPartage(true);
+        } else {
+          caisses = caisses.filter((x) => x.id !== c.id);
+          ecrireLocal();
+          afficher();
+        }
+      }
+
+      grid.addEventListener("click", (ev) => {
+        const btn = ev.target.closest("button[data-action]");
+        if (!btn) return;
+        const c = caisses.find((x) => String(x.id) === btn.dataset.id);
+        if (!c) return;
+        if (btn.dataset.action === "toggle") basculerSortie(c);
+        else if (btn.dataset.action === "edit") ouvrirFormulaire(c);
+        else if (btn.dataset.action === "copy") {
+          copierTexte(
+            c.numero + " — " + (c.titre || "") + " : " + emplacementTexte(c) +
+            (c.sortie ? " (actuellement sortie du rack)" : " (en rack)"),
+            "Emplacement copié, prêt à transmettre.");
+        } else if (btn.dataset.action === "delete") {
+          suppressionId = c.id;
+          $("confirm-text").textContent =
+            "La caisse " + c.numero + " (« " + (c.titre || "sans titre") + " », " + emplacementTexte(c) +
+            ") sera définitivement retirée de l'inventaire" + (SHARED ? " pour toute l'équipe" : "") + ".";
+          ouvrirOverlay("confirm-overlay");
+        }
+      });
+
+      /* ---------------- Filtres et recherche ---------------- */
+      document.querySelectorAll(".stat").forEach((b) => {
+        b.addEventListener("click", () => { filtre = b.dataset.filter; afficher(); });
+      });
+      const searchInput = $("search");
+      searchInput.addEventListener("input", () => {
+        recherche = searchInput.value;
+        $("search-wrap").classList.toggle("has-text", Boolean(recherche));
+        afficher();
+      });
+      $("clear-search").addEventListener("click", () => {
+        searchInput.value = ""; recherche = "";
+        $("search-wrap").classList.remove("has-text");
+        afficher(); searchInput.focus();
+      });
+
+      /* ---------------- Panneaux ---------------- */
+      function ouvrirOverlay(id) { $(id).classList.add("open"); document.body.style.overflow = "hidden"; }
+      function fermerOverlay(id) { $(id).classList.remove("open"); document.body.style.overflow = ""; }
+      ["form-overlay", "confirm-overlay", "help-overlay"].forEach((id) => {
+        $(id).addEventListener("click", (ev) => { if (ev.target === $(id)) fermerOverlay(id); });
+      });
+      document.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape") ["form-overlay", "confirm-overlay", "help-overlay"].forEach(fermerOverlay);
+      });
+      $("help-close").addEventListener("click", () => fermerOverlay("help-overlay"));
+      $("copy-sql").addEventListener("click", () =>
+        copierTexte($("sql-box").textContent.trim(), "Code SQL copié, collez-le dans Supabase."));
+      $("confirm-cancel").addEventListener("click", () => fermerOverlay("confirm-overlay"));
+      $("confirm-delete").addEventListener("click", async () => {
+        const c = caisses.find((x) => String(x.id) === String(suppressionId));
+        fermerOverlay("confirm-overlay");
+        if (!c) return;
+        try { await supprimerCaisse(c); toast("Caisse " + c.numero + " supprimée."); }
+        catch (e) { toast("Échec de la suppression, réessayez."); }
+      });
+
+      /* ---------------- Formulaire ---------------- */
+      const ICON_CAMERA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z"/><circle cx="12" cy="13" r="4"/></svg>';
+
+      function afficherZonePhoto() {
+        const zone = $("photo-zone");
+        if (photoEnCours) {
+          zone.innerHTML =
+            '<div class="photo-preview"><img src="' + esc(photoEnCours) + '" alt="Aperçu de la photo de la caisse" />' +
+            '<div class="photo-tools">' +
+              '<button type="button" class="btn" id="photo-change">' + ICON_CAMERA + "Changer</button>" +
+              '<button type="button" class="btn" id="photo-remove">Retirer la photo</button>' +
+            "</div></div>";
+          $("photo-change").addEventListener("click", () => $("photo-input").click());
+          $("photo-remove").addEventListener("click", () => { photoEnCours = ""; afficherZonePhoto(); });
+        } else {
+          zone.innerHTML =
+            '<button type="button" class="photo-picker" id="photo-pick">' + ICON_CAMERA +
+            "Prendre une photo<small>ou choisir une image dans la galerie</small></button>";
+          $("photo-pick").addEventListener("click", () => $("photo-input").click());
+        }
+      }
+
+      // Compression : plus grand côté ramené à 1000 px maximum, JPEG.
+      function compresserPhoto(fichier) {
+        return new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(fichier);
+          const img = new Image();
+          img.onload = () => {
+            URL.revokeObjectURL(url);
+            const MAX = 1000;
+            const echelle = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.naturalWidth * echelle));
+            canvas.height = Math.max(1, Math.round(img.naturalHeight * echelle));
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.82));
+          };
+          img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("image illisible")); };
+          img.src = url;
+        });
+      }
+      $("photo-input").addEventListener("change", async (ev) => {
+        const fichier = ev.target.files && ev.target.files[0];
+        ev.target.value = "";
+        if (!fichier) return;
+        try {
+          photoEnCours = await compresserPhoto(fichier);
+          afficherZonePhoto();
+        } catch (e) { toast("Cette image n'a pas pu être lue, essayez-en une autre."); }
+      });
+
+      function ouvrirFormulaire(c) {
+        editionId = c ? c.id : null;
+        photoEnCours = c ? (c.photo || "") : "";
+        $("form-title").textContent = c ? "Modifier " + (c.numero || "la caisse") : "Nouvelle caisse";
+        $("f-numero").value = c ? (c.numero || "") : prochainNumero();
+        $("f-titre").value = c ? (c.titre || "") : "";
+        $("f-descriptif").value = c ? (c.descriptif || "") : "";
+        $("f-rack").value = c ? (c.rack || "") : "";
+        $("f-niveau").value = c ? (c.niveau || "") : "";
+        $("f-emplacement").value = c ? (c.emplacement || "") : "";
+        $("f-sortie").checked = c ? Boolean(c.sortie) : false;
+        $("err-titre").style.display = "none";
+        $("err-numero").style.display = "none";
+        afficherZonePhoto();
+        ouvrirOverlay("form-overlay");
+      }
+      $("btn-add").addEventListener("click", () => ouvrirFormulaire(null));
+      $("form-close").addEventListener("click", () => fermerOverlay("form-overlay"));
+      $("form-cancel").addEventListener("click", () => fermerOverlay("form-overlay"));
+
+      $("caisse-form").addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const numero = $("f-numero").value.trim().toUpperCase() || prochainNumero();
+        const titre = $("f-titre").value.trim();
+        let valide = true;
+        if (!titre) {
+          $("err-titre").textContent = "Donnez un titre à l'agencement, c'est ce que les collègues chercheront.";
+          $("err-titre").style.display = "block"; valide = false;
+        } else $("err-titre").style.display = "none";
+        const doublon = caisses.some((c) =>
+          String(c.id) !== String(editionId) && normaliser(c.numero) === normaliser(numero));
+        if (doublon) {
+          $("err-numero").textContent = "Le numéro " + numero + " est déjà utilisé par une autre caisse.";
+          $("err-numero").style.display = "block"; valide = false;
+        } else $("err-numero").style.display = "none";
+        if (!valide) return;
+
+        const caisse = {
+          id: editionId || nouvelId(),
+          numero: numero,
+          titre: titre,
+          descriptif: $("f-descriptif").value.trim(),
+          rack: $("f-rack").value.trim(),
+          niveau: $("f-niveau").value.trim(),
+          emplacement: $("f-emplacement").value.trim(),
+          photo: photoEnCours || "",
+          sortie: $("f-sortie").checked
+        };
+        const btn = $("form-save");
+        btn.disabled = true; btn.textContent = "Enregistrement…";
+        try {
+          await enregistrerCaisse(caisse, !editionId);
+          fermerOverlay("form-overlay");
+          toast(editionId
+            ? "Caisse " + numero + " mise à jour."
+            : "Caisse " + numero + " ajoutée : " + emplacementTexte(caisse) + ".");
+        } catch (e) {
+          toast("Échec de l'enregistrement, vérifiez la connexion et réessayez.");
+        } finally {
+          btn.disabled = false; btn.textContent = "Enregistrer";
+        }
+      });
+
+      /* ---------------- Démarrage ---------------- */
+      afficherBandeau();
+      if (SHARED) {
+        afficher();
+        chargerPartage(false);
+        setInterval(() => { if (!document.hidden) chargerPartage(true); }, 15000);
+        document.addEventListener("visibilitychange", () => {
+          if (!document.hidden) chargerPartage(true);
+        });
+      } else {
+        caisses = lireLocal();
+        afficher();
+      }
+    </script>
+  </body>
+</html>
